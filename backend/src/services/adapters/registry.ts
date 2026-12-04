@@ -7,6 +7,7 @@ import { GeminiImageAdapter } from './gemini-image.js'
 import { VolcEngineImageAdapter } from './volcengine-image.js'
 import { OpenAIVideoAdapter } from './openai-video.js'
 import { VolcEngineVideoAdapter } from './volcengine-video.js'
+import { MuseVideoAdapter } from './muse-video.js'
 import type { ImageProviderAdapter, VideoProviderAdapter } from './types.js'
 
 // 图片 Adapter 注册表
@@ -20,6 +21,7 @@ export const imageAdapters: Record<string, ImageProviderAdapter> = {
 export const videoAdapters: Record<string, VideoProviderAdapter> = {
   openai: new OpenAIVideoAdapter(),
   volcengine: new VolcEngineVideoAdapter(),
+  muse: new MuseVideoAdapter(),
 }
 
 /**

@@ -64,6 +64,16 @@ function buildProbe(serviceType: string, provider: string, baseUrl: string, mode
     }
   }
 
+  if (p === 'muse') {
+    // 空 body 创建请求：Key 有效时上游返回 400 参数错误，无效时返回 401
+    return {
+      method: 'POST',
+      url: joinProviderUrl(baseUrl, '/v1', '/videos'),
+      headers: bearerHeaders(apiKey, true),
+      body: {},
+    }
+  }
+
   if (p === 'volcengine') {
     const path = serviceType === 'video'
       ? '/contents/generations/tasks'

@@ -255,7 +255,7 @@
             <input v-model="cfgForm.name" class="input" placeholder="如 默认图像服务" />
           </label>
           <label class="field"><span class="field-label">服务商</span>
-            <BaseSelect v-model="cfgForm.provider" :options="providerSelectOptions" placeholder="选择服务商" searchable />
+            <BaseSelect v-model="cfgForm.provider" :options="providerSelectOptions" placeholder="选择服务商" searchable @update:model-value="onProviderChange" />
           </label>
           <label class="field">
             <span class="field-label">优先级</span>
@@ -408,7 +408,7 @@ const providers = ['gemini', 'openai', 'deepseek', 'volcengine']
 const providersByType = {
   text: ['gemini', 'openai', 'deepseek', 'volcengine'],
   image: ['gemini', 'openai', 'volcengine'],
-  video: ['openai', 'volcengine'],
+  video: ['openai', 'volcengine', 'muse'],
 }
 const providerSelectOptions = computed(() => (providersByType[cfgForm.service_type] || providers).map(p => ({ label: p, value: p })))
 const serviceMeta = {
@@ -445,6 +445,15 @@ function applyProviderPreset(type, provider) {
   cfgForm.base_url = TOKENBOX_BASE_URL
   cfgForm.modelStr = preset.models.join(', ')
   cfgForm.name = `${preset.label}-${serviceMeta[type].label}`
+}
+// 无预设的服务商（如 muse）：切换时清掉上一个预设带入的模型，由用户通过「获取模型」自行选择
+function onProviderChange(provider) {
+  if (providerPresets[cfgForm.service_type]?.[provider]) return
+  cfgForm.modelStr = ''
+  modelOptions.value = []
+  const typeLabel = serviceMeta[cfgForm.service_type].label
+  const autoNames = presetsByType(cfgForm.service_type).map(p => `${p.label}-${typeLabel}`)
+  if (!cfgForm.name || autoNames.includes(cfgForm.name)) cfgForm.name = `${provider}-${typeLabel}`
 }
 const selectedModels = computed(() => cfgForm.modelStr.split(',').map(s => s.trim()).filter(Boolean))
 function toggleModel(model) {

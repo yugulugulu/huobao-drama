@@ -120,11 +120,16 @@ export function isOwnedStorageReference(reference: string, userId: number): bool
 }
 
 /** 下载远程生成结果并持久化到当前用户目录。 */
-export async function downloadFile(url: string, userId: number, subDir: string): Promise<string> {
-  const response = await fetch(url)
+export async function downloadFile(
+  url: string,
+  userId: number,
+  subDir: string,
+  options: { headers?: Record<string, string>; defaultExt?: string } = {},
+): Promise<string> {
+  const response = await fetch(url, { headers: options.headers })
   if (!response.ok) throw new Error(`Download failed: ${response.status}`)
   // 优先沿用 URL 扩展名；签名地址不带扩展名时，再根据响应类型补全后缀。
-  const ext = getExtFromUrl(url) || getExtFromContentType(response.headers.get('content-type'))
+  const ext = getExtFromUrl(url) || getExtFromContentType(response.headers.get('content-type')) || options.defaultExt || ''
   const key = buildObjectKey(userId, subDir, `remote${ext}`)
   return putBuffer(key, Buffer.from(await response.arrayBuffer()))
 }
