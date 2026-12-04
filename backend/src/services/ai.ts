@@ -19,7 +19,7 @@ export interface AIConfig {
 export const officialProviders: Record<ServiceType, readonly string[]> = {
   text: ['openai', 'gemini', 'deepseek', 'volcengine'],
   image: ['openai', 'gemini', 'volcengine'],
-  video: ['openai', 'volcengine'],
+  video: ['openai', 'volcengine', 'muse'],
 }
 
 export function isOfficialProvider(serviceType?: string | null, provider?: string | null): boolean {

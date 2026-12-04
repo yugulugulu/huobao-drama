@@ -472,10 +472,16 @@ async function pollTask(record: SysTaskRecord, config: AIConfig, taskId: string)
               return
             }
           }
-        } else if (pollResp.videoUrl) {
-          logTaskSuccess(label, 'poll-complete', { id: record.id, taskId, videoUrl: pollResp.videoUrl })
-          await handleVideoComplete(record, pollResp.videoUrl, null)
-          return
+        } else {
+          // 需要鉴权下载的 provider（如 Muse）由 adapter 给出下载请求，其余沿用 videoUrl
+          const videoAdapter = adapter as ReturnType<typeof getVideoAdapter>
+          const download = videoAdapter.buildDownloadRequest?.(config, taskId)
+          const videoUrl = download?.url || pollResp.videoUrl
+          if (videoUrl) {
+            logTaskSuccess(label, 'poll-complete', { id: record.id, taskId, videoUrl: redactUrl(videoUrl) })
+            await handleVideoComplete(record, videoUrl, null, download?.headers)
+            return
+          }
         }
       }
       if (pollResp.status === 'failed') {
@@ -544,9 +550,14 @@ async function writeBackImageAssets(record: SysTaskRecord, localPath: string) {
   }
 }
 
-async function handleVideoComplete(record: SysTaskRecord, videoUrl: string, duration: number | null | undefined) {
+async function handleVideoComplete(
+  record: SysTaskRecord,
+  videoUrl: string,
+  duration: number | null | undefined,
+  downloadHeaders?: Record<string, string>,
+) {
   // 上游地址通常有有效期，完成后立即下载到当前用户的存储目录，避免任务依赖上游临时资源。
-  const localPath = await downloadFile(videoUrl, record.userId, 'videos')
+  const localPath = await downloadFile(videoUrl, record.userId, 'videos', { headers: downloadHeaders, defaultExt: '.mp4' })
   // 海报帧也使用应用管理的资源引用；提取失败不阻断视频主流程。
   await extractVideoPoster(localPath)
 

@@ -26,7 +26,7 @@ test('settings page exposes official provider templates only', () => {
   assert.match(settingsPage, /const providers = \['gemini', 'openai', 'deepseek', 'volcengine'\]/)
   assert.match(settingsPage, /text: \['gemini', 'openai', 'deepseek', 'volcengine'\]/)
   assert.match(settingsPage, /image: \['gemini', 'openai', 'volcengine'\]/)
-  assert.match(settingsPage, /video: \['openai', 'volcengine'\]/)
+  assert.match(settingsPage, /video: \['openai', 'volcengine', 'muse'\]/)
   assert.match(settingsPage, /providersByType\[cfgForm\.service_type\]/)
   assert.match(settingsPage, /TOKENBOX_BASE_URL = 'https:\/\/tokenbox\.you'/)
   assert.doesNotMatch(settingsPage, /https:\/\/generativelanguage\.googleapis\.com/)

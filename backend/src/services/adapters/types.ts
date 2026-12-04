@@ -55,6 +55,12 @@ export interface VideoProviderAdapter {
 
   parsePollResponse(result: any, context?: { httpStatus?: number }): VideoPollResponse
 
+  /**
+   * 可选：成片需要带鉴权下载时实现（如 Muse 的 /v1/videos/{id}/content）。
+   * 实现后，轮询到 completed 即使没有 videoUrl 也会用此请求下载。
+   */
+  buildDownloadRequest?(config: AIConfig, taskId: string): ProviderRequest
+
   extractVideoUrl(result: any): string | null
 }
 
